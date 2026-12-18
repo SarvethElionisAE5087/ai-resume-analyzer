@@ -1,0 +1,20 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="product-nav">
+    <a href="{{ url_for('dashboard') if current_user else url_for('home') }}" class="astra-brand" aria-label="ASTRA home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-copy"><strong>ASTRA</strong><span>AI RESUME INTELLIGENCE</span></span>
+    </a>
+    <button type="button" class="mobile-menu secondary-button" aria-controls="primary-navigation" aria-expanded="false">Menu</button>
+    <nav id="primary-navigation" class="product-links" aria-label="Primary navigation">
+        {% if current_user %}
+        {% for endpoint, key, label in [('dashboard','dashboard','Dashboard'),('analyze','new','Analyze'),('history','history','History'),('auth.profile','profile','Profile')] %}
+        <a href="{{ url_for(endpoint) }}" {% if active_page == key %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}" {% if active_page == 'admin' %}class="active" aria-current="page"{% endif %}>Admin</a>{% endif %}
+        <form action="{{ url_for('auth.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-button" type="submit">Logout</button></form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign in</a><a class="nav-signup" href="{{ url_for('auth.register') }}">Create account <span aria-hidden="true">↗</span></a>
+        {% endif %}
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme" aria-pressed="false">Light</button>
+    </nav>
+</header>

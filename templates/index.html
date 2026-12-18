@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090f">
+    <link rel="icon" href="{{ url_for('static',filename='favicon.svg') }}" type="image/svg+xml"><title>ASTRA — AI Resume Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/light-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+    <script src="{{ url_for('static', filename='js/init.js') }}"></script>
+</head>
+<body class="home-page">
+    <canvas class="particle-canvas" aria-hidden="true"></canvas>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="ambient ambient-three" aria-hidden="true"></div>
+    <div class="grid-background" aria-hidden="true"></div>
+
+    {% include '_nav.html' %}
+
+    <main id="main-content" class="hero home-shell">
+        <div class="hero-copy">
+            <div class="hero-badge"><span class="badge-spark">✦</span> CAREER INTELLIGENCE, REVEALED</div>
+            <h1 data-stagger-text aria-label="Your next move. Make it with insight.">Your next move.<br><span class="gradient-text">Make it with insight.</span></h1>
+            <p class="hero-description">Understand how your resume performs against the role you want. ASTRA finds the evidence, surfaces the gaps, and gives you a practical path forward.</p>
+            <div class="hero-proof"><span class="proof-line"></span><span>Built around evidence in <strong>your</strong> resume</span><span class="proof-line"></span></div>
+        </div>
+
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="analyzer-card" id="analyzerForm" data-authenticated="{{ 'true' if current_user else 'false' }}">
+            <div class="card-glow" aria-hidden="true"></div>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="submission_token" value="{{ submission_token }}">
+            {% if usage %}<div class="usage-strip"><span>{{ usage.plan|title }} plan</span><strong>{{ usage.used }}{% if usage.remaining is not none %} / {{ usage.limit }}{% endif %} used</strong><a href="/dashboard">Your dashboard ↗</a></div>{% else %}<div class="usage-strip"><span>Your personal career workspace</span><a href="{{ url_for('auth.register') }}">Create an account to analyze ↗</a></div>{% endif %}
+            {% if upload_error %}<div class="form-alert" role="alert">{{ upload_error }}</div>{% endif %}
+
+            <section class="input-section" aria-labelledby="upload-heading">
+                <div class="section-heading">
+                    <div class="heading-icon" aria-hidden="true">01</div>
+                    <div><span class="eyebrow">START WITH YOUR STORY</span><h2 id="upload-heading">Upload your resume</h2></div>
+                </div>
+                <label for="resume" class="drop-zone" id="dropZone">
+                    <span class="upload-orbit" aria-hidden="true"></span>
+                    <span class="upload-icon" id="uploadIcon" aria-hidden="true">↑</span>
+                    <span class="upload-main" id="uploadMain">Drop your resume here</span>
+                    <span class="upload-sub" id="uploadSub">or <span>browse from your computer</span></span>
+                    <span class="selected-file" id="selectedFile" role="status" aria-live="polite"></span>
+                    <span class="file-hint">PDF · Maximum file size 10 MB</span>
+                    <input type="file" id="resume" name="resume" aria-describedby="fileError" accept="application/pdf,.pdf" required>
+                </label>
+                <button type="button" class="text-button" id="removeFile" hidden>Remove selected file</button><p class="field-error" id="fileError" aria-live="polite"></p>
+            </section>
+
+            <div class="divider"><span>PERSONALIZE THE COMPARISON</span></div>
+
+            <section class="input-section" aria-labelledby="role-heading">
+                <div class="section-heading">
+                    <div class="heading-icon" aria-hidden="true">02</div>
+                    <div><span class="eyebrow">YOUR NEXT OPPORTUNITY</span><h2 id="role-heading">Tell us about the role</h2></div>
+                </div>
+                <label class="field-control candidate-name"><span>Candidate name <span class="optional">OPTIONAL · FOR YOUR EXPORT</span></span><input type="text" name="candidate_name" maxlength="80" autocomplete="name" placeholder="Name to include on your report"></label>
+                <div class="role-fields">
+                    <label class="field-control"><span>Job title <span class="optional">OPTIONAL</span></span><input type="text" name="job_title" id="jobTitle" maxlength="160" value="{{ job_title or '' }}" placeholder="e.g. Product Designer" autocomplete="organization-title"></label>
+                    <label class="field-control"><span>Company <span class="optional">OPTIONAL</span></span><input type="text" name="company" id="company" maxlength="160" value="{{ company or '' }}" placeholder="e.g. Northstar Labs" autocomplete="organization"></label>
+                </div>
+                <div class="textarea-wrapper" id="descriptionWrap">
+                    <label class="description-label" for="job_description">Job description <span>REQUIRED</span></label>
+                    <textarea id="job_description" name="job_description" placeholder="Paste the job description you're considering. ASTRA will identify the requirements and compare them with your experience." maxlength="12000" required>{{ job_description or '' }}</textarea>
+                    <div class="textarea-footer">
+                        <span>Include the responsibilities and qualifications for the clearest comparison.</span>
+                        <span class="counter-group"><span id="charCount">0</span> / 12,000</span>
+                    </div>
+                </div>
+                <div class="description-actions">
+                    <button type="button" class="text-button" id="exampleButton">Use an example JD <span aria-hidden="true">↗</span></button>
+                    <button type="button" class="text-button clear-button" id="clearButton">Clear description</button>
+                </div>
+            </section>
+
+            <button type="submit" class="analyze-button" id="analyzeButton">
+                <span class="button-content"><span class="button-spark" aria-hidden="true">✦</span> Analyze resume <span class="button-arrow" aria-hidden="true">→</span></span>
+                <span class="button-loading"><span class="spinner" aria-hidden="true"></span> PREPARING YOUR ANALYSIS</span>
+            </button>
+            <p class="privacy-note"><span aria-hidden="true">&#9670;</span> Resume text and the job description are sent to Gemini for analysis. Uploaded PDFs are removed afterward; structured reports, evidence excerpts, and the job description are saved privately to your account until you delete them.</p>
+        </form>
+
+        <div class="trust-strip" aria-label="ASTRA analysis features">
+            <div class="trust-item"><span class="trust-icon">◉</span> Evidence-led matching</div>
+            <div class="trust-item"><span class="trust-icon">⌁</span> Role-specific insights</div>
+            <div class="trust-item"><span class="trust-icon">✦</span> Actionable next steps</div>
+        </div>
+        <footer class="home-footer"><span>DON'T JUST APPLY.</span><strong>Know where you stand.</strong></footer>
+    </main>
+
+    <div class="analysis-overlay" id="analysisOverlay" hidden role="status" aria-live="polite" aria-label="ASTRA is analyzing your resume">
+        <div class="loader-orbit orbit-a" aria-hidden="true"></div><div class="loader-orbit orbit-b" aria-hidden="true"></div>
+        <div class="analysis-loader">
+            <div class="loader-brand"><span class="brand-mark" aria-hidden="true">✦</span><span>ASTRA</span></div>
+            <div class="loader-core" aria-hidden="true"><span></span><i></i><b></b></div>
+            <p class="loader-kicker">YOUR CAREER SIGNAL IS IN FOCUS</p>
+            <h2>Analyzing your resume<span class="loader-ellipsis">...</span></h2>
+            <p class="loader-caption">Building an evidence-based view of your fit.</p>
+            <div class="indeterminate-progress" aria-hidden="true"><span></span></div>
+            <p class="loader-disclaimer">Your request is processing. This is an activity indicator, not a measure of progress. Your report opens when it is ready.</p>
+        </div>
+    </div>
+    {% if recent_analyses %}<section class="recent-analysis-shortcut" aria-label="Recent analysis"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><strong>{{ recent_analyses[0].job_title or 'Recent analysis' }}</strong><small>{{ recent_analyses[0].company or recent_analyses[0].resume_filename }} · {{ recent_analyses[0].overall_score if recent_analyses[0].overall_score is not none else '—' }}/100</small></div><a href="/analysis/{{ recent_analyses[0].id }}" class="quiet-link">Open report ↗</a></section>{% endif %}
+
+    <script src="{{ url_for('static', filename='js/animations.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/upload.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/product.js') }}" defer></script>
+</body>
+</html>

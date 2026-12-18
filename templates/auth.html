@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-layout">
+    <section class="auth-story"><span class="eyebrow">YOUR NEXT MOVE, IN FOCUS</span><h1>Clarity for your<br><span class="gradient-text">next chapter.</span></h1><p>Understand how your resume performs against the role you want. Get evidence you can inspect and a plan you can act on.</p><div class="auth-promise"><span>01</span><div><strong>Evidence before assumptions</strong><p>Know what your resume demonstrates.</p></div></div><div class="auth-promise"><span>02</span><div><strong>Your own career workspace</strong><p>Save reports and compare your progress.</p></div></div><div class="auth-promise"><span>03</span><div><strong>A clear place to start</strong><p>{{ app_settings.free_analysis_limit or '2' }} successful analyses on the free plan.</p></div></div></section>
+    <section class="panel auth-panel"><span class="mini-label">ASTRA / {{ mode|upper }}</span><h2>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h2><p>{{ 'A more informed application starts here.' if mode == 'register' else 'Your career intelligence is waiting.' }}</p>
+        {% if error %}<div class="page-alert" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" class="stack-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.values.get('next', '') }}">
+            {% if mode == 'register' %}<label>Full name<input name="name" autocomplete="name" minlength="2" maxlength="80" value="{{ request.form.get('name','') }}" required></label>{% endif %}
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email','') }}" required></label>
+            <label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == 'register' %}minlength="12"{% endif %} maxlength="128" required aria-describedby="password-help"></label>
+            <p class="form-hint" id="password-help">{{ 'Use 12 or more characters. A memorable passphrase works well.' if mode == 'register' else 'Use the password you chose when creating your account.' }}</p>
+            <button class="primary-link" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>{% else %}New to ASTRA? <a href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}</p>
+    </section>
+</div>
+{% endblock %}

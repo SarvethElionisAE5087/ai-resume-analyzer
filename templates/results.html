@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading reveal">
+    <div><span class="eyebrow"><span class="eyebrow-line"></span> ASTRA / {{ page|replace('-', ' ')|upper }}</span><h1>{{ title }}</h1>
+    <p>{{ analysis.job_title or 'Target opportunity' }}{% if analysis.company %} at {{ analysis.company }}{% endif %} <span class="heading-divider">·</span> {{ analysis.resume_filename }}</p></div>
+    <div class="button-row no-print"><a class="secondary-button" href="/analysis/{{ analysis.id }}/pdf">Download PDF</a><a class="quiet-link" href="/analysis/{{ analysis.id }}/print">Print report ↗</a></div>
+</header>
+
+{% set match = analysis.match %}
+{% set quality = analysis.quality %}
+
+{% if page == 'overview' %}
+<section class="overview-hero reveal">
+    <div class="overview-score">
+        <span class="mini-label">OVERALL MATCH</span>
+        <div class="score-ring" data-score="{{ match.overall_fit.score if match.overall_fit.score is not none else '' }}">
+            <svg viewBox="0 0 180 180" class="score-svg" aria-hidden="true"><defs><linearGradient id="scoreGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#62dfff"/><stop offset="100%" stop-color="#9c7dff"/></linearGradient></defs><circle class="score-track" cx="90" cy="90" r="76"></circle><circle class="score-progress" cx="90" cy="90" r="76"></circle></svg>
+            <div class="score-number"><strong id="scoreNumber">{{ match.overall_fit.score if match.overall_fit.score is not none else '—' }}</strong><span>{% if match.overall_fit.score is not none %}/100{% endif %}</span></div>
+        </div>
+        <span class="score-level">{{ match.overall_fit.level }}</span>
+    </div>
+    <div class="overview-verdict"><span class="mini-label">EVIDENCE-BASED READ</span><h2>{{ match.final_recommendation.decision }}</h2><p>{{ match.overall_fit.summary }}</p>
+        <div class="overview-meta"><span>Candidate level <strong>{{ match.candidate_level }}</strong></span><span>Target level <strong>{{ match.job_level }}</strong></span></div>
+        <small class="score-caveat">A resume evidence estimate. It does not predict a hiring decision.</small>
+    </div>
+</section>
+
+<section class="score-breakdown panel reveal" aria-labelledby="score-breakdown-title">
+    <div class="panel-heading"><div><span class="mini-label">HOW THE SCORE WAS BUILT</span><h2 id="score-breakdown-title">Role alignment</h2></div><span class="evidence-pill">Evidence-based estimate</span></div>
+    <div class="breakdown-list">
+        {% for component in match.score_breakdown %}
+        <div class="breakdown-row {% if not component.included %}breakdown-unrated{% endif %}"><div class="breakdown-label"><strong>{{ component.name }}</strong><span>{% if component.included %}{{ component.score }}% <small>{{ component.effective_weight }}% weight</small>{% else %}Not rated{% endif %}</span></div><div class="metric-track"><span style="--metric: {{ component.score if component.included else 0 }}%"></span></div></div>
+        {% endfor %}
+    </div>
+    <p class="scoring-method">{{ match.score_method }}</p>
+</section>
+
+<section class="signal-grid app-signal-grid reveal" aria-label="Requirement summary">
+    <article class="signal-card signal-card-good"><span class="signal-symbol">✓</span><div><strong>{{ match.strong_matches|length }}</strong><span>Demonstrated</span></div><small>Evidence in the resume</small></article>
+    <article class="signal-card signal-card-partial"><span class="signal-symbol">◐</span><div><strong>{{ match.partial_matches|length }}</strong><span>Partial</span></div><small>Evidence to strengthen</small></article>
+    <article class="signal-card signal-card-gap"><span class="signal-symbol">×</span><div><strong>{{ match.critical_gaps|length }}</strong><span>Critical gaps</span></div><small>Resume evidence not found</small></article>
+    <article class="signal-card signal-card-neutral"><span class="signal-symbol">⌘</span><div><strong>{{ match.requirements|length }}</strong><span>Role signals</span></div><small>Requirements reviewed</small></article>
+</section>
+
+<section class="panel readiness-panel reveal">
+    <div class="panel-heading"><div><span class="mini-label">CAREER READINESS</span><h2>Signals available in this resume</h2></div><span class="score-caveat">Based on this role and the submitted resume</span></div>
+    <div class="readiness-grid">{% for item in match.career_readiness %}<article class="readiness-item readiness-{{ item.status|lower|replace(' ', '-') }}"><span class="readiness-indicator"></span><strong>{{ item.category }}</strong><span>{{ item.status }}</span><small>{{ item.evidence }}</small></article>{% endfor %}</div>
+</section>
+
+<section class="panel overview-matches reveal">
+    <div class="panel-heading"><div><span class="mini-label">STRONG MATCHES</span><h2>Where the resume has direct evidence</h2></div><a class="quiet-link" href="/analysis/{{ analysis.id }}/requirements">All requirements ↗</a></div>
+    {% if match.strong_matches %}<div class="match-tag-list">{% for item in match.strong_matches[:6] %}<span class="match-tag">✓ {{ item }}</span>{% endfor %}</div>{% else %}<p class="muted-copy">No requirement was rated as demonstrated from direct project, experience, education, or certification evidence.</p>{% endif %}
+    {% if match.partial_matches %}<div class="subsection-heading"><span class="mini-label">PARTIAL MATCHES</span></div><div class="match-tag-list match-tag-list-partial">{% for item in match.partial_matches[:6] %}<span class="match-tag">◐ {{ item }}</span>{% endfor %}</div>{% endif %}
+</section>
+
+<section class="quick-links-grid reveal" aria-label="Report sections">
+    <a href="/analysis/{{ analysis.id }}/requirements"><span>REQUIREMENTS</span><strong>Inspect role signals</strong><i>→</i></a>
+    <a href="/analysis/{{ analysis.id }}/projects"><span>PROJECTS</span><strong>Explore project evidence</strong><i>→</i></a>
+    <a href="/analysis/{{ analysis.id }}/action-plan"><span>ACTION PLAN</span><strong>Choose a next step</strong><i>→</i></a>
+    <a href="/analysis/{{ analysis.id }}/evidence-map"><span>EVIDENCE MAP</span><strong>Trace each connection</strong><i>→</i></a>
+</section>
+
+{% include '_insights.html' %}
+{% elif page == 'requirements' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">REQUIREMENT INTELLIGENCE</span><h2>Every role signal, with its source</h2></div><span class="score-caveat">Missing evidence does not mean missing capability.</span></div>
+    <div class="inline-form"><label>Filter evidence<select id="requirementFilter"><option value="">All requirements</option><option>Demonstrated</option><option>Partially Demonstrated</option><option>Not Demonstrated</option></select></label><span id="filterCount" role="status">{{ match.requirements|length }} requirements shown</span></div>
+    <div class="requirements-list app-requirements-list">
+    {% for req in match.requirements %}
+    <details data-status="{{ req.status }}" class="requirement-card requirement-{{ 'good' if req.status == 'Demonstrated' else 'partial' if req.status == 'Partially Demonstrated' else 'missing' }}">
+        <summary class="requirement-summary-row"><span class="requirement-symbol" aria-hidden="true">{{ '✓' if req.status == 'Demonstrated' else '◐' if req.status == 'Partially Demonstrated' else '×' }}</span><span class="requirement-title"><strong>{{ req.requirement }}</strong><small>{{ req.status }} · {{ req.evidence_strength }} evidence · {{ req.evidence_type }}</small></span><span class="priority-tag priority-{{ req.priority|lower }}">{{ req.priority }}{% if req.requirement_type == 'Preferred' %} · Preferred{% endif %}</span><span class="expand-button" aria-hidden="true">⌄</span></summary>
+        <div class="requirement-details requirement-details-expanded">
+            <div><span class="detail-label">WHY IT MATTERS</span><p>{{ req.why_it_matters }}</p></div>
+            <div><span class="detail-label">RESUME EVIDENCE</span><p>{{ req.resume_evidence }}</p></div>
+            <div><span class="detail-label">EVIDENCE TYPE / STRENGTH</span><p>{{ req.evidence_type }} · {{ req.evidence_strength }}</p></div>
+            <div><span class="detail-label">ASTRA'S REASONING</span><p>{{ req.reasoning }}</p></div>
+            <div class="evidence-box"><span class="detail-label">WHAT WOULD STRENGTHEN THIS</span><p>{{ req.what_would_strengthen }}</p></div>
+            <div><span class="detail-label">RESUME IMPROVEMENT MODE</span><p>{{ req.improvement.example_template }}</p></div>
+        </div>
+    </details>
+    {% else %}<div class="empty-state">No requirements were extracted from this job description.</div>{% endfor %}
+    </div>
+</section>
+
+{% elif page == 'skills' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">SKILL INTELLIGENCE</span><h2>Skills in the context of this role</h2></div><span class="score-caveat">Listed skills are not treated as implementation proof.</span></div>
+    {% set state_counts = namespace(matched=0, partial=0, missing=0, detected=0) %}{% for skill in match.skill_report %}{% if skill.state == 'matched' %}{% set state_counts.matched = state_counts.matched + 1 %}{% elif skill.state == 'partial' %}{% set state_counts.partial = state_counts.partial + 1 %}{% elif skill.state == 'missing' %}{% set state_counts.missing = state_counts.missing + 1 %}{% else %}{% set state_counts.detected = state_counts.detected + 1 %}{% endif %}{% endfor %}
+    <div class="skill-overview-bars"><div><strong>{{ state_counts.matched }}</strong><span>Matched</span></div><div><strong>{{ state_counts.partial }}</strong><span>Partial</span></div><div><strong>{{ state_counts.missing }}</strong><span>Missing evidence</span></div><div><strong>{{ state_counts.detected }}</strong><span>Detected</span></div></div>
+    {% set categories = ['Languages','Backend','Web','Databases','Data & AI','Cloud','DevOps','Tools'] %}
+    <div class="skill-category-panels">{% for category in categories %}{% set category_skills = match.skill_report|selectattr('category','equalto',category)|list %}<section class="skill-category-panel"><div><span class="skill-category-title">{{ category }}</span><small>{{ category_skills|length }} signals</small></div>{% if category_skills %}<div class="skill-cloud">{% for skill in category_skills %}<span class="skill-chip skill-{{ skill.state }}"><i></i>{{ skill.name }}<small>{{ 'Matched' if skill.state == 'matched' else 'Partial' if skill.state == 'partial' else 'Missing' if skill.state == 'missing' else 'Detected' }}</small></span>{% endfor %}</div>{% else %}<p class="muted-copy">No role-specific evidence in this category was detected.</p>{% endif %}</section>{% endfor %}</div>
+    <p class="scoring-method">“Missing” means evidence was not found in the provided resume; it does not establish what the candidate knows.</p>
+</section>
+
+{% elif page == 'projects' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">PROJECT INTELLIGENCE</span><h2>Project evidence and role relevance</h2></div><span class="score-caveat">Resume text is the source for technologies and implementation details.</span></div>
+    <div class="project-grid app-project-grid">{% for project in match.project_cards %}<article class="project-card project-card-page"><div class="project-card-heading"><span class="project-number">{{ '%02d'|format(loop.index) }}</span><div class="project-title"><strong>{{ project.name }}</strong><small>{{ project.technologies|join(' · ') if project.technologies else 'Technologies not clearly tied to this project in extracted text' }}</small></div><span class="project-relevance relevance-{{ project.relevance|lower|replace(' ', '-') }}"><i></i>{{ project.relevance }}</span></div>
+        <div class="project-content-grid"><div><span class="detail-label">ROLE ALIGNMENT</span><p>{{ project.reason }}</p></div><div><span class="detail-label">EVIDENCE FOUND</span>{% if project.evidence_found %}<ul>{% for line in project.evidence_found %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p>No project detail lines were available in the extracted text.</p>{% endif %}</div><div><span class="detail-label">MISSING EVIDENCE</span>{% if project.missing_evidence %}<ul>{% for line in project.missing_evidence %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p>Additional details may improve verification; no project-specific absence is inferred.</p>{% endif %}</div><div class="project-improve"><span class="detail-label">IMPROVE THIS PROJECT</span><p>{{ project.improvement_template }}</p></div></div>
+    </article>{% else %}<div class="empty-state">No project section was detected in the resume text.</div>{% endfor %}</div>
+</section>
+
+{% elif page == 'gaps' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">GAP INTELLIGENCE</span><h2>Separate missing proof from hiring logistics</h2></div><span class="score-caveat">These are resume evidence gaps, not claims about ability.</span></div>
+    <div class="gap-groups-grid">
+    {% for group_key, group_title in [('skill_gaps','SKILL GAPS'),('evidence_gaps','EVIDENCE GAPS'),('experience_gaps','EXPERIENCE GAPS'),('hiring_considerations','HIRING CONSIDERATIONS')] %}
+        <section class="gap-group-card"><span class="mini-label">{{ group_title }}</span>{% set group_items = match.gap_groups[group_key] %}{% if group_key == 'hiring_considerations' %}{% set group_items = group_items + match.hiring_considerations %}{% endif %}{% if group_items %}<ul>{% for item in group_items|unique %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No items were identified from the provided resume and role text.</p>{% endif %}</section>
+    {% endfor %}
+    </div>
+</section>
+
+{% elif page == 'action-plan' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">PERSONALIZED ACTION PLAN</span><h2>Build evidence one milestone at a time</h2></div><span class="score-caveat">Examples are future ideas, not completed achievements.</span></div>
+    <div class="action-plan-grid">{% for step in match.action_plan %}<article class="action-plan-card"><span class="action-horizon">{{ step.horizon }}</span><h3>{{ step.title }}</h3><div><span class="detail-label">WHY</span><p>{{ step.why }}</p></div><div><span class="detail-label">WHAT TO BUILD</span><p>{{ step.what_to_build }}</p></div><div><span class="detail-label">EXPECTED EVIDENCE</span><p>{{ step.expected_evidence }}</p></div><div><span class="detail-label">RESUME IMPACT</span><p>{{ step.resume_impact }}</p></div></article>{% endfor %}</div>
+    <div class="additional-panel"><span class="additional-icon">✦</span><div><span class="mini-label">HONESTY CHECK</span><strong>Only describe work after you have completed it.</strong><p>ASTRA's examples and project ideas are templates. They are not resume claims or proof of experience.</p></div></div>
+    <div class="recommendation-columns">
+        {% if match.recommendations %}<section><span class="mini-label">ROLE-SPECIFIC RECOMMENDATIONS</span><ul>{% for item in match.recommendations %}<li>{{ item }}</li>{% endfor %}</ul></section>{% endif %}
+        {% if quality.learning_plan %}<section><span class="mini-label">AI LEARNING SUGGESTIONS</span><ul>{% for item in quality.learning_plan %}<li>{{ item }}</li>{% endfor %}</ul></section>{% endif %}
+        {% if match.additional_recommendations %}<section><span class="mini-label">BEYOND THIS JOB DESCRIPTION</span><ul>{% for item in match.additional_recommendations %}<li>{{ item }}</li>{% endfor %}</ul></section>{% endif %}
+    </div>
+</section>
+
+{% elif page == 'resume-quality' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">RESUME QUALITY</span><h2>How the document communicates your experience</h2></div><span class="evidence-pill">{{ quality.resume_quality.rating if quality.resume_quality else 'Qualitative review' }}</span></div>
+    {% if quality.analysis_error %}<div class="page-alert" role="status">{{ quality.analysis_error }}</div>{% endif %}
+    <p class="quality-summary-copy">{{ quality.resume_quality.summary if quality.resume_quality else 'A qualitative review was not available.' }}</p>
+    <div class="quality-metrics-grid">{% for metric in quality.quality_metrics %}<article class="quality-metric"><span class="mini-label">{{ metric.name }}</span>{% if metric.score is not none %}<strong>{{ metric.score }}<small>%</small></strong><div class="metric-track"><span style="--metric: {{ metric.score }}%"></span></div>{% else %}<strong class="qualitative-score">Qualitative</strong>{% endif %}<p>{{ metric.basis }}</p></article>{% endfor %}</div>
+    <div class="quality-observations-grid"><section><span class="mini-label">WHAT IS GOOD</span>{% if quality.what_is_good %}<ul>{% for item in quality.what_is_good %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No specific strengths were returned.</p>{% endif %}</section><section><span class="mini-label">WHAT NEEDS WORK</span>{% if quality.what_needs_work %}<ul>{% for item in quality.what_needs_work %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No specific weaknesses were returned.</p>{% endif %}</section><section><span class="mini-label">EXACT IMPROVEMENTS</span>{% if quality.exact_improvements %}<ul>{% for item in quality.exact_improvements %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No exact improvements were returned.</p>{% endif %}</section></div>
+    <div class="quality-detail-grid"><section><span class="mini-label">ATS OBSERVATIONS</span>{% if quality.ats_feedback %}<ul>{% for item in quality.ats_feedback %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No additional ATS observations were returned.</p>{% endif %}</section><section><span class="mini-label">PROJECT REVIEW</span>{% if quality.project_feedback %}<ul>{% for item in quality.project_feedback %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="muted-copy">No additional project review was returned.</p>{% endif %}</section></div>
+</section>
+
+{% elif page == 'evidence-map' %}
+<section class="panel reveal"><div class="panel-heading"><div><span class="mini-label">ASTRA EVIDENCE MAP</span><h2>Trace every signal to its source</h2></div><span class="score-caveat">Only extracted resume evidence is shown as a candidate fact.</span></div>
+    <div class="evidence-map-list">{% for item in match.evidence_map %}<article class="evidence-map-row"><div class="evidence-map-node"><span class="map-label">JOB REQUIREMENT</span><strong>{{ item.requirement }}</strong><small>{{ item.priority }} · {{ item.requirement_type }}</small></div><span class="map-arrow" aria-hidden="true">↓</span><div class="evidence-map-node"><span class="map-label">RESUME EVIDENCE</span><p>{{ item.resume_evidence }}</p><small>{{ item.evidence_type }}</small></div><span class="map-arrow" aria-hidden="true">↓</span><div class="evidence-map-node evidence-strength-node"><span class="map-label">EVIDENCE STRENGTH</span><strong>{{ item.evidence_strength }}</strong><small>{{ item.status }}</small></div></article>{% else %}<div class="empty-state">No requirement evidence map is available.</div>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

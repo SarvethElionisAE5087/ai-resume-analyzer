@@ -1,0 +1,23 @@
+venv/
+.env
+__pycache__/
+uploads/
+database/*.sqlite3
+database/*.sqlite3-*
+.pytest_cache/
+tests/.astra-test-*.sqlite3*
+instance/
+database/*.bak
+tests/.browser-test.sqlite3*
+tests/browser-artifacts/
+*.pyc
+*.log
+output/
+
+# Extra safety for local secrets and tooling
+.env.*
+!.env.example
+.venv/
+.vscode/
+.idea/
+*.sqlite3

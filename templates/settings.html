@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading reveal"><div><span class="eyebrow"><span class="eyebrow-line"></span> ASTRA WORKSPACE</span><h1>Settings</h1><p>Local configuration and data handling for this installation.</p></div></header>
+<section class="panel settings-panel reveal"><div><span class="mini-label">AI MODEL</span><h2>{{ model_name }}</h2><p>Model selection uses the <code>GEMINI_MODEL</code> environment variable. API keys are read on the server and are never sent to browser JavaScript.</p></div><div><span class="mini-label">RESUME FILES</span><h2>Temporary processing</h2><p>Uploaded PDFs are removed after analysis. ASTRA stores the original filename and structured report data in the account history; it retains the job description and relevant evidence excerpts, but not the entire extracted resume text. Reports are private to your account.</p></div><div><span class="mini-label">HISTORY</span><h2>Stored on this machine</h2><p>Open <a href="/history">analysis history</a> to compare or delete saved reports.</p></div></section>
+{% endblock %}

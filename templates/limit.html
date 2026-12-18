@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel limit-panel"><span class="eyebrow">YOUR NEXT CHAPTER</span><h1>{{ 'Your free analyses are complete.' if usage.used >= usage.limit else 'Your remaining analyses are in progress.' }}</h1><p>{{ usage.used }} / {{ usage.limit }} successful analyses used{% if usage.pending %} · {{ usage.pending }} in progress{% endif %}.</p><div class="limit-count"><strong>{{ usage.used }}</strong><span>/ {{ usage.limit }}</span></div><p>Your saved intelligence is still here. Review previous reports and work through your next steps.</p><div class="button-row"><a class="primary-link" href="{{ url_for('history') }}">View previous analyses</a><a class="secondary-button" href="{{ url_for('dashboard') }}">Return to dashboard</a></div><a class="quiet-link" href="{{ url_for('auth.profile') }}#premium">Premium upgrades · coming later ↗</a></section>
+{% endblock %}

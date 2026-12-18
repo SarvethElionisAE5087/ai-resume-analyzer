@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090f">
+    <link rel="icon" href="{{ url_for('static',filename='favicon.svg') }}" type="image/svg+xml"><title>ASTRA — {{ title or 'AI Resume Intelligence' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/light-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+    <script src="{{ url_for('static', filename='js/init.js') }}"></script>
+</head>
+<body class="results-page app-page">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    {% include '_nav.html' %}
+
+    <div class="workspace-shell {% if analysis is not defined %}workspace-without-report{% endif %}">
+        {% if analysis is defined %}
+        <aside class="workspace-sidebar" aria-label="Analysis navigation">
+            <div class="workspace-context"><span>YOUR REPORT</span><strong>{{ analysis.job_title or 'Target opportunity' }}</strong><small>{{ analysis.company or analysis.resume_filename }}</small></div>
+            <nav class="workspace-nav">
+                <a href="/analysis/{{ analysis.id }}" class="{% if active_page == 'overview' %}active{% endif %}"><span>01</span> Overview</a>
+                <a href="/analysis/{{ analysis.id }}/requirements" class="{% if active_page == 'requirements' %}active{% endif %}"><span>02</span> Requirements</a>
+                <a href="/analysis/{{ analysis.id }}/skills" class="{% if active_page == 'skills' %}active{% endif %}"><span>03</span> Skills</a>
+                <a href="/analysis/{{ analysis.id }}/projects" class="{% if active_page == 'projects' %}active{% endif %}"><span>04</span> Projects</a>
+                <a href="/analysis/{{ analysis.id }}/gaps" class="{% if active_page == 'gaps' %}active{% endif %}"><span>05</span> Gaps</a>
+                <a href="/analysis/{{ analysis.id }}/action-plan" class="{% if active_page == 'action-plan' %}active{% endif %}"><span>06</span> Action plan</a>
+                <a href="/analysis/{{ analysis.id }}/resume-quality" class="{% if active_page == 'resume-quality' %}active{% endif %}"><span>07</span> Resume quality</a>
+                <a href="/analysis/{{ analysis.id }}/evidence-map" class="{% if active_page == 'evidence-map' %}active{% endif %}"><span>08</span> Evidence map</a>
+            </nav>
+            <a class="sidebar-new-analysis" href="/">＋ New analysis</a>
+        </aside>
+        {% endif %}
+
+        <main id="main-content" class="workspace-main {% if analysis is not defined %}workspace-main-wide{% endif %}">
+            {% for category,message in get_flashed_messages(with_categories=true) %}<div class="page-alert flash-{{ category }}" role="status">{{ message }}</div>{% endfor %}
+            {% block content %}{% endblock %}
+            <footer class="astra-footer"><span>ASTRA</span><span>Evidence-based resume intelligence</span><span>YOUR NEXT MOVE, IN FOCUS</span></footer>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/animations.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/product.js') }}" defer></script>
+</body>
+</html>

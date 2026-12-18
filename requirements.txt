@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+PyMuPDF>=1.28,<2
+google-genai>=2.23,<3
+python-dotenv>=1.2,<2
+pytest>=8,<10
+Werkzeug>=3.1,<4
+httpx>=0.28,<1
+waitress>=3,<4
